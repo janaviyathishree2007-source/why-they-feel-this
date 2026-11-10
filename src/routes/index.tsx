@@ -7,17 +7,17 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Undertone — Understand why they feel what they feel" },
+      { title: "Sotto Voce — Understand why they feel what they feel" },
       {
         name: "description",
         content:
-          "Describe how someone is acting in simple words. Undertone explains the likely reasons behind their emotion — short and clear.",
+          "Describe how someone is acting in simple words. Sotto Voce explains the likely reasons behind their emotion — short and clear.",
       },
-      { property: "og:title", content: "Undertone — Understand why they feel what they feel" },
+      { property: "og:title", content: "Sotto Voce — Understand why they feel what they feel" },
       {
         property: "og:description",
         content:
-          "Describe how someone is acting in simple words. Undertone explains the likely reasons behind their emotion — short and clear.",
+          "Describe how someone is acting in simple words. Sotto Voce explains the likely reasons behind their emotion — short and clear.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -56,7 +56,7 @@ function Index() {
       {/* Nav */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <a href="/" className="font-display text-3xl tracking-tight text-foreground">
-          Undertone<span className="text-primary">.</span>
+          sotto voce<span className="text-primary">.</span>
         </a>
         <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
           <a href="#how" className="transition-colors hover:text-foreground">
@@ -194,13 +194,13 @@ function Index() {
           Start decoding <ArrowRight />
         </Button>
         <p className="mt-6 text-xs text-muted-foreground">
-          Undertone offers gentle guesses, not diagnoses.
+          Sotto Voce offers gentle guesses, not diagnoses.
         </p>
       </section>
 
       <footer className="mx-auto flex max-w-6xl items-center justify-between border-t border-border px-6 py-8 text-sm text-muted-foreground">
         <span className="font-display text-xl text-foreground">
-          Undertone<span className="text-primary">.</span>
+          sotto voce<span className="text-primary">.</span>
         </span>
         <span>© 2026</span>
       </footer>
