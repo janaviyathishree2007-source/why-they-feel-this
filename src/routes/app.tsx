@@ -1,0 +1,104 @@
+import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { Library, PenLine } from "lucide-react";
+
+import { useChats } from "@/lib/chat-store";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/app")({
+  component: AppLayout,
+});
+
+const navItemClass =
+  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+const navActiveClass = "bg-sidebar-accent text-sidebar-accent-foreground";
+
+function AppLayout() {
+  const chats = useChats();
+  const recent = chats.slice(0, 6);
+
+  return (
+    <div className="flex h-dvh flex-col bg-background md:flex-row">
+      {/* Left navigation */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
+        <div className="px-5 pb-6 pt-6">
+          <Link to="/" className="font-display text-3xl tracking-tight text-sidebar-foreground">
+            sotto voce<span className="text-primary">.</span>
+          </Link>
+        </div>
+
+        <nav className="flex flex-col gap-1 px-3" aria-label="Main">
+          <Link
+            to="/app"
+            activeOptions={{ exact: true }}
+            className={navItemClass}
+            activeProps={{ className: navActiveClass }}
+          >
+            <PenLine className="h-4 w-4" /> New chat
+          </Link>
+          <Link to="/app/library" className={navItemClass} activeProps={{ className: navActiveClass }}>
+            <Library className="h-4 w-4" /> Library
+            {chats.length > 0 && (
+              <span className="ml-auto rounded-full bg-background/70 px-2 py-0.5 text-xs text-muted-foreground">
+                {chats.length}
+              </span>
+            )}
+          </Link>
+        </nav>
+
+        {recent.length > 0 && (
+          <div className="mt-8 flex min-h-0 flex-1 flex-col px-3">
+            <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              Recent
+            </p>
+            <ul className="flex flex-col gap-0.5 overflow-y-auto">
+              {recent.map((c) => (
+                <li key={c.id}>
+                  <Link
+                    to="/app/chat/$chatId"
+                    params={{ chatId: c.id }}
+                    className="block truncate rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <p className="mt-auto px-6 py-5 text-xs leading-relaxed text-muted-foreground">
+          Gentle guesses, not diagnoses.
+        </p>
+      </aside>
+
+      {/* Mobile top bar */}
+      <header className="flex items-center justify-between border-b border-border bg-sidebar px-4 py-3 md:hidden">
+        <Link to="/" className="font-display text-2xl text-sidebar-foreground">
+          sotto voce<span className="text-primary">.</span>
+        </Link>
+        <nav className="flex gap-1" aria-label="Main">
+          <Link
+            to="/app"
+            activeOptions={{ exact: true }}
+            className={cn(navItemClass, "px-3 py-1.5")}
+            activeProps={{ className: navActiveClass }}
+          >
+            <PenLine className="h-4 w-4" /> New
+          </Link>
+          <Link
+            to="/app/library"
+            className={cn(navItemClass, "px-3 py-1.5")}
+            activeProps={{ className: navActiveClass }}
+          >
+            <Library className="h-4 w-4" /> Library
+          </Link>
+        </nav>
+      </header>
+
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
