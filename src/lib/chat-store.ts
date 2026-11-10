@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 import {
-  PLACEHOLDER_REPLY,
   cleanChatName,
   defaultChatName,
+  deleteChat as deleteFromList,
+  markInterrupted,
   renameChat as renameInList,
   sortByRecent,
   type Chat,
@@ -23,7 +24,7 @@ function read(): Chat[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? (JSON.parse(raw) as Chat[]) : [];
-    cache = Array.isArray(parsed) ? sortByRecent(parsed) : [];
+    cache = Array.isArray(parsed) ? sortByRecent(markInterrupted(parsed)) : [];
   } catch {
     cache = [];
   }
@@ -64,36 +65,63 @@ export function useChat(id: string): Chat | undefined {
   return chats.find((c) => c.id === id);
 }
 
-function makeMessage(role: ChatMessage["role"], text: string): ChatMessage {
-  return { id: crypto.randomUUID(), role, text, createdAt: Date.now() };
+export function getChat(id: string): Chat | undefined {
+  return read().find((c) => c.id === id);
 }
 
-export function createChat(input: { name?: string; firstMessage: string }): Chat {
+function makeMessage(role: ChatMessage["role"], text: string, status?: ChatMessage["status"]): ChatMessage {
+  return { id: crypto.randomUUID(), role, text, createdAt: Date.now(), ...(status ? { status } : {}) };
+}
+
+/** Creates the chat with the first message and an empty reply waiting for the AI. */
+export function createChat(input: { name?: string; firstMessage: string }): { chat: Chat; replyId: string } {
   const now = Date.now();
+  const reply = makeMessage("assistant", "", "pending");
   const chat: Chat = {
     id: crypto.randomUUID().slice(0, 8),
     name: cleanChatName(input.name ?? "") ?? defaultChatName(input.firstMessage),
     createdAt: now,
     updatedAt: now,
-    messages: [makeMessage("user", input.firstMessage.trim()), makeMessage("assistant", PLACEHOLDER_REPLY)],
+    messages: [makeMessage("user", input.firstMessage.trim()), reply],
   };
   write([chat, ...read()]);
-  return chat;
+  return { chat, replyId: reply.id };
 }
 
-export function addMessage(chatId: string, text: string) {
+/** Adds the person's message plus an empty reply waiting for the AI; returns the reply's id. */
+export function addMessage(chatId: string, text: string): string {
   const now = Date.now();
+  const reply = makeMessage("assistant", "", "pending");
   write(
     read().map((c) =>
       c.id === chatId
-        ? {
-            ...c,
-            updatedAt: now,
-            messages: [...c.messages, makeMessage("user", text.trim()), makeMessage("assistant", PLACEHOLDER_REPLY)],
-          }
+        ? { ...c, updatedAt: now, messages: [...c.messages, makeMessage("user", text.trim()), reply] }
         : c,
     ),
   );
+  return reply.id;
+}
+
+function updateMessage(chatId: string, messageId: string, patch: (m: ChatMessage) => ChatMessage) {
+  const chats = read();
+  if (!chats.some((c) => c.id === chatId)) return; // deleted while waiting
+  write(
+    chats.map((c) =>
+      c.id === chatId ? { ...c, messages: c.messages.map((m) => (m.id === messageId ? patch(m) : m)) } : c,
+    ),
+  );
+}
+
+export function resolveReply(chatId: string, messageId: string, text: string) {
+  updateMessage(chatId, messageId, ({ status: _status, ...m }) => ({ ...m, text }));
+}
+
+export function failReply(chatId: string, messageId: string, reason: string) {
+  updateMessage(chatId, messageId, (m) => ({ ...m, text: reason, status: "error" }));
+}
+
+export function markReplyPending(chatId: string, messageId: string) {
+  updateMessage(chatId, messageId, (m) => ({ ...m, text: "", status: "pending" }));
 }
 
 export function renameChat(chatId: string, name: string) {
@@ -101,5 +129,5 @@ export function renameChat(chatId: string, name: string) {
 }
 
 export function deleteChat(chatId: string) {
-  write(read().filter((c) => c.id !== chatId));
+  write(deleteFromList(read(), chatId));
 }
