@@ -98,7 +98,7 @@ function Index() {
         <div className="relative animate-rise [animation-delay:150ms]">
           <img
             src={heroFaces}
-            alt="Two faces in profile with a warm watercolor cloud between them"
+            alt="Four faces in profile around a soft brown watercolor cloud"
             width={1200}
             height={1200}
             className="aspect-square w-full rounded-[2rem] object-cover shadow-card"
