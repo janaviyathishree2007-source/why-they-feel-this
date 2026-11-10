@@ -81,9 +81,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Undertone — Understand why they feel what they feel" },
+      { title: "Sotto Voce — Understand why they feel what they feel" },
       { name: "description", content: "Describe someone's emotion in plain words and get a short, simple explanation of what might be behind it." },
-      { property: "og:title", content: "Undertone — Understand why they feel what they feel" },
+      { property: "og:title", content: "Sotto Voce — Understand why they feel what they feel" },
       { property: "og:description", content: "Describe someone's emotion in plain words and get a short, simple explanation of what might be behind it." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
