@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, BookmarkCheck, MessageCircleHeart, Pencil, Sparkles } from "lucide-react";
 
 import heroFaces from "@/assets/tulip-line-warm.png.asset.json";
@@ -66,8 +66,8 @@ function Index() {
             Saved people
           </a>
         </nav>
-        <Button variant="soft" size="sm" className="px-4">
-          Sign in
+        <Button variant="soft" size="sm" className="px-4" asChild>
+          <Link to="/app">Sign in</Link>
         </Button>
       </header>
 
@@ -86,8 +86,10 @@ function Index() {
             what might be going on inside.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <Button variant="hero" size="xl">
-              Start decoding <ArrowRight />
+            <Button variant="hero" size="xl" asChild>
+              <Link to="/app">
+                Start decoding <ArrowRight />
+              </Link>
             </Button>
             <Button variant="soft" size="xl" asChild>
               <a href="#how">See how it works</a>
@@ -190,8 +192,10 @@ function Index() {
         <h2 className="text-5xl leading-tight text-foreground md:text-7xl">
           Feelings are easier to meet when you <em className="text-primary">understand</em> them.
         </h2>
-        <Button variant="hero" size="xl" className="mt-10">
-          Start decoding <ArrowRight />
+        <Button variant="hero" size="xl" className="mt-10" asChild>
+          <Link to="/app">
+            Start decoding <ArrowRight />
+          </Link>
         </Button>
         <p className="mt-6 text-xs text-muted-foreground">
           Sotto Voce offers gentle guesses, not diagnoses.

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+# Project rules
+
+- Dashboard lives under `/app` (`src/routes/app.tsx` layout with left nav; `/app` = new chat, `/app/library`, `/app/chat/$chatId`). Why: one shared shell for signed-in screens; move under `_authenticated` when sign-in is added.
+- Chats are stored in browser localStorage via `src/lib/chat-store.ts`; pure chat logic lives in `src/lib/chats.ts`. Why: no backend yet — swap the store for the database later without touching the screens.
