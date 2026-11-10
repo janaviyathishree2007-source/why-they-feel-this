@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, BookmarkCheck, MessageCircleHeart, Pencil, Sparkles } from "lucide-react";
 
-import heroFaces from "@/assets/hero-faces.jpg";
+import heroFaces from "@/assets/tulip-line.png.asset.json";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -97,11 +97,11 @@ function Index() {
 
         <div className="relative animate-rise [animation-delay:150ms]">
           <img
-            src={heroFaces}
-            alt="Four faces in profile around a soft brown watercolor cloud"
-            width={1200}
-            height={1200}
-            className="aspect-square w-full rounded-[2rem] object-cover shadow-card"
+            src={heroFaces.url}
+            alt="A single tulip drawn in one thin black line on white"
+            width={720}
+            height={1280}
+            className="aspect-[4/5] w-full rounded-[2rem] object-cover shadow-card"
           />
           {/* Floating example card */}
           <div className="animate-drift absolute -bottom-10 -left-4 w-[85%] rounded-2xl border border-border bg-card p-5 shadow-card md:-left-12">
