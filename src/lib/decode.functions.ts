@@ -45,7 +45,10 @@ export const decodeEmotion = createServerFn({ method: "POST" })
         },
         body: JSON.stringify({
           model: DECODE_MODEL,
-          max_tokens: 400,
+          // Low thinking effort keeps answers fast; without it the model can spend
+          // the whole token budget thinking and return a cut-off reply.
+          max_tokens: 1200,
+          reasoning: { effort: "low", exclude: true },
           temperature: 0.6,
           messages: buildMessages(data.personName, data.history),
         }),
@@ -64,14 +67,19 @@ export const decodeEmotion = createServerFn({ method: "POST" })
     }
 
     const json = (await response.json()) as {
-      choices?: { message?: { content?: string | null } }[];
+      choices?: { finish_reason?: string; message?: { content?: string | null } }[];
       error?: { message?: string };
     };
     if (json.error) {
       console.error("OpenRouter returned an error body", json.error);
       return { ok: false, error: "The AI couldn't answer. Try again." };
     }
-    const reply = json.choices?.[0]?.message?.content?.trim();
+    const choice = json.choices?.[0];
+    const reply = choice?.message?.content?.trim();
+    if (choice?.finish_reason === "length") {
+      console.error("OpenRouter reply was cut off", reply);
+      return { ok: false, error: "The reply got cut off. Try again." };
+    }
     if (!reply) return { ok: false, error: "The AI sent an empty reply. Try again." };
     return { ok: true, reply };
   });
