@@ -1,11 +1,12 @@
-import { Link, createFileRoute, useHydrated } from "@tanstack/react-router";
+import { Link, createFileRoute, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
+import { AssistantReply } from "@/components/chat/AssistantReply";
 import { Composer } from "@/components/chat/Composer";
+import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
 import { EditableName } from "@/components/chat/EditableName";
+import { useRequestReply } from "@/hooks/use-request-reply";
 import { addMessage, renameChat, useChat } from "@/lib/chat-store";
-import { PLACEHOLDER_REPLY } from "@/lib/chats";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/chat/$chatId")({
   head: () => ({
@@ -25,12 +26,15 @@ export const Route = createFileRoute("/app/chat/$chatId")({
 function ChatPage() {
   const { chatId } = Route.useParams();
   const hydrated = useHydrated();
+  const navigate = useNavigate();
   const chat = useChat(chatId);
+  const requestReply = useRequestReply();
   const endRef = useRef<HTMLDivElement>(null);
 
+  const lastText = chat?.messages[chat.messages.length - 1]?.text;
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [chat?.messages.length]);
+  }, [chat?.messages.length, lastText]);
 
   if (!hydrated) return <div className="flex-1" />;
 
@@ -51,6 +55,8 @@ function ChatPage() {
     );
   }
 
+  const waiting = chat.messages.some((m) => m.status === "pending");
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center gap-3 border-b border-border px-5 py-3 md:px-8">
@@ -63,6 +69,13 @@ function ChatPage() {
           className="flex-1"
           inputClassName="font-display text-2xl"
         />
+        <DeleteChatButton
+          chatId={chat.id}
+          name={chat.name}
+          onDeleted={() => navigate({ to: "/app/library" })}
+        >
+          <span className="hidden sm:inline">Delete</span>
+        </DeleteChatButton>
       </header>
 
       <div className="flex-1 overflow-y-auto">
@@ -73,19 +86,11 @@ function ChatPage() {
                 <p className="whitespace-pre-wrap leading-relaxed">{m.text}</p>
               </div>
             ) : (
-              <div key={m.id} className="max-w-[90%]">
-                <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
-                  Possible reasons
-                </p>
-                <p
-                  className={cn(
-                    "whitespace-pre-wrap leading-relaxed text-foreground",
-                    m.text === PLACEHOLDER_REPLY && "italic text-muted-foreground",
-                  )}
-                >
-                  {m.text}
-                </p>
-              </div>
+              <AssistantReply
+                key={m.id}
+                message={m}
+                onRetry={() => void requestReply(chat.id, m.id, { retry: true })}
+              />
             ),
           )}
           <div ref={endRef} />
@@ -96,8 +101,12 @@ function ChatPage() {
         <Composer
           key={chat.id}
           className="mx-auto max-w-2xl"
-          placeholder={`Tell us more about ${chat.name}…`}
-          onSend={(text) => addMessage(chat.id, text)}
+          disabled={waiting}
+          placeholder={waiting ? "Waiting for the reply…" : `Tell us more about ${chat.name}…`}
+          onSend={(text) => {
+            const replyId = addMessage(chat.id, text);
+            void requestReply(chat.id, replyId);
+          }}
         />
       </div>
     </div>

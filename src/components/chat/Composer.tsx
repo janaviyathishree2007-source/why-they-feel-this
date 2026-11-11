@@ -8,9 +8,11 @@ interface ComposerProps {
   placeholder?: string;
   className?: string;
   autoFocus?: boolean;
+  /** Blocks sending (e.g. while a reply is still on its way); typing stays allowed. */
+  disabled?: boolean;
 }
 
-export function Composer({ onSend, placeholder, className, autoFocus = true }: ComposerProps) {
+export function Composer({ onSend, placeholder, className, autoFocus = true, disabled = false }: ComposerProps) {
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -29,7 +31,7 @@ export function Composer({ onSend, placeholder, className, autoFocus = true }: C
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     const text = value.trim();
-    if (!text) return;
+    if (!text || disabled) return;
     onSend(text);
     setValue("");
     ref.current?.focus();
@@ -65,7 +67,7 @@ export function Composer({ onSend, placeholder, className, autoFocus = true }: C
       />
       <button
         type="submit"
-        disabled={!value.trim()}
+        disabled={disabled || !value.trim()}
         aria-label="Send"
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-primary hover:text-primary-foreground disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-foreground disabled:hover:text-background"
       >

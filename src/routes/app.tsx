@@ -1,6 +1,7 @@
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
 import { Library, PenLine } from "lucide-react";
 
+import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
 import { useChats } from "@/lib/chat-store";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,8 @@ const navActiveClass = "bg-sidebar-accent text-sidebar-accent-foreground";
 function AppLayout() {
   const chats = useChats();
   const recent = chats.slice(0, 6);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   return (
     <div className="flex h-dvh flex-col bg-background md:flex-row">
@@ -52,15 +55,23 @@ function AppLayout() {
             </p>
             <ul className="flex flex-col gap-0.5 overflow-y-auto">
               {recent.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} className="group relative">
                   <Link
                     to="/app/chat/$chatId"
                     params={{ chatId: c.id }}
-                    className="block truncate rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    className="block truncate rounded-lg py-2 pl-3 pr-9 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                     activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
                   >
                     {c.name}
                   </Link>
+                  <DeleteChatButton
+                    chatId={c.id}
+                    name={c.name}
+                    onDeleted={() => {
+                      if (pathname === `/app/chat/${c.id}`) navigate({ to: "/app" });
+                    }}
+                    className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+                  />
                 </li>
               ))}
             </ul>

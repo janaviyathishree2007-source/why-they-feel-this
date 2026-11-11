@@ -33,3 +33,5 @@ use the editor.
 
 - Dashboard lives under `/app` (`src/routes/app.tsx` layout with left nav; `/app` = new chat, `/app/library`, `/app/chat/$chatId`). Why: one shared shell for signed-in screens; move under `_authenticated` when sign-in is added.
 - Chats are stored in browser localStorage via `src/lib/chat-store.ts`; pure chat logic lives in `src/lib/chats.ts`. Why: no backend yet — swap the store for the database later without touching the screens.
+- AI replies come from OpenRouter through the Lovable connector gateway (custom connector `udc_openrouter`) in `src/lib/decode.functions.ts`; prompt and model live in `src/lib/decode-prompt.ts`. Why: the user chose OpenRouter; keeps keys server-side and the prompt in one place.
+- Replies are stored as an assistant message with `status: "pending" | "error"` until the server answers. Why: the screen shows waiting/retry states and stale pending replies are marked interrupted on load.

@@ -1,20 +1,10 @@
 import { Link, createFileRoute, useHydrated } from "@tanstack/react-router";
-import { Search, Trash2 } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { EditableName } from "@/components/chat/EditableName";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { deleteChat, renameChat, useChats } from "@/lib/chat-store";
+import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
+import { renameChat, useChats } from "@/lib/chat-store";
 
 export const Route = createFileRoute("/app/library")({
   head: () => ({
@@ -120,34 +110,7 @@ function LibraryPage() {
                 >
                   Open
                 </Link>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label={`Delete ${c.name}`}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete "{c.name}"?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This removes the whole chat from this browser. It can't be undone.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Keep it</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => deleteChat(c.id)}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <DeleteChatButton chatId={c.id} name={c.name} />
               </li>
             );
           })}
