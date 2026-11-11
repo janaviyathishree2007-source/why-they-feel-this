@@ -18,7 +18,8 @@ import { cn } from "@/lib/utils";
 interface DeleteChatButtonProps {
   chatId: string;
   name: string;
-  onDeleted?: () => void;
+  /** Runs before the chat is removed, e.g. to leave its page first. */
+  onDeleted?: () => void | Promise<void>;
   className?: string;
   children?: ReactNode;
 }
@@ -52,9 +53,9 @@ export function DeleteChatButton({ chatId, name, onDeleted, className, children 
         <AlertDialogFooter>
           <AlertDialogCancel>Keep it</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => {
+            onClick={async () => {
+              await onDeleted?.();
               deleteChat(chatId);
-              onDeleted?.();
             }}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >

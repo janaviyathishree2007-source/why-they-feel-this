@@ -22,7 +22,7 @@ const inputSchema = z.object({
 export type DecodeResult = { ok: true; reply: string } | { ok: false; error: string };
 
 export const decodeEmotion = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => inputSchema.parse(data))
+  .validator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data }): Promise<DecodeResult> => {
     const lovableKey = process.env["LOVABLE_API_KEY"];
     const openRouterKey = process.env["UDC_OPENROUTER_API_KEY"];
