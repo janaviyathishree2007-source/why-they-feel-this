@@ -61,19 +61,108 @@ export function deleteChat(chats: Chat[], id: string): Chat[] {
   return chats.filter((c) => c.id !== id);
 }
 
-/** Replies left "pending" from an earlier visit will never finish; show them as interrupted. */
-export function markInterrupted(chats: Chat[]): Chat[] {
+/** How long a reply may stay "waiting" before we treat it as interrupted. */
+export const PENDING_TIMEOUT_MS = 3 * 60 * 1000;
+
+/**
+ * Replies still "pending" long after they were asked for will never finish
+ * (the tab closed, the connection dropped); show them as interrupted so they can be retried.
+ * Without `now`, every pending reply counts as stale.
+ */
+export function markInterrupted(chats: Chat[], now?: number): Chat[] {
+  const stale = (m: ChatMessage) =>
+    m.status === "pending" && (now === undefined || now - m.createdAt > PENDING_TIMEOUT_MS);
   return chats.map((c) =>
-    c.messages.some((m) => m.status === "pending")
+    c.messages.some(stale)
       ? {
           ...c,
           messages: c.messages.map((m) =>
-            m.status === "pending" ? { ...m, status: "error" as const, text: INTERRUPTED_REPLY } : m,
+            stale(m) ? { ...m, status: "error" as const, text: INTERRUPTED_REPLY } : m,
           ),
         }
       : c,
   );
 }
+
+/** Database row shapes, kept loose so this file has no dependency on the database client. */
+export interface ChatRow {
+  id: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+  messages?: MessageRow[] | null;
+}
+
+export interface MessageRow {
+  id: string;
+  role: string;
+  text: string;
+  status: string | null;
+  created_at: string;
+  seq: number;
+}
+
+export function rowToMessage(row: MessageRow): ChatMessage {
+  const status = row.status === "pending" || row.status === "error" ? row.status : undefined;
+  return {
+    id: row.id,
+    role: row.role === "assistant" ? "assistant" : "user",
+    text: row.text,
+    createdAt: Date.parse(row.created_at),
+    ...(status ? { status } : {}),
+  };
+}
+
+/** Turns a chat row (with its messages) into a Chat, messages oldest first. */
+export function rowToChat(row: ChatRow): Chat {
+  const messages = [...(row.messages ?? [])]
+    .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || a.seq - b.seq)
+    .map(rowToMessage);
+  return {
+    id: row.id,
+    name: row.name,
+    createdAt: Date.parse(row.created_at),
+    updatedAt: Date.parse(row.updated_at),
+    messages,
+  };
+}
+
+/**
+ * Cleans chats saved in the browser before they are copied into an account:
+ * drops empty or broken chats, gives names a safe length, and turns replies
+ * that were still waiting into "interrupted" ones.
+ */
+export function prepareLocalImport(raw: unknown): Chat[] {
+  if (!Array.isArray(raw)) return [];
+  const chats: Chat[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const c = item as Partial<Chat>;
+    if (!Array.isArray(c.messages)) continue;
+    const messages = c.messages.filter(
+      (m): m is ChatMessage =>
+        !!m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string",
+    );
+    if (!messages.some((m) => m.role === "user")) continue;
+    const firstUser = messages.find((m) => m.role === "user")?.text ?? "";
+    const createdAt = typeof c.createdAt === "number" ? c.createdAt : Date.now();
+    chats.push({
+      id: String(c.id ?? ""),
+      name: cleanChatName(String(c.name ?? "")) ?? defaultChatName(firstUser),
+      createdAt,
+      updatedAt: typeof c.updatedAt === "number" ? c.updatedAt : createdAt,
+      messages: messages.map((m, i) => ({
+        ...m,
+        text: m.text.slice(0, MAX_STORED_TEXT),
+        createdAt: typeof m.createdAt === "number" ? m.createdAt : createdAt + i,
+      })),
+    });
+  }
+  return markInterrupted(chats);
+}
+
+/** Longest message the database accepts. */
+export const MAX_STORED_TEXT = 8000;
 
 export interface HistoryItem {
   role: ChatRole;
