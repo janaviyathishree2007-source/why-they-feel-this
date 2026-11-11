@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Composer } from "@/components/chat/Composer";
+import { useRequestReply } from "@/hooks/use-request-reply";
 import { createChat } from "@/lib/chat-store";
 import { MAX_NAME_LENGTH } from "@/lib/chats";
 
@@ -28,9 +29,11 @@ const examples = [
 function NewChat() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
+  const requestReply = useRequestReply();
 
   const start = (text: string) => {
-    const chat = createChat({ name, firstMessage: text });
+    const { chat, replyId } = createChat({ name, firstMessage: text });
+    void requestReply(chat.id, replyId);
     navigate({ to: "/app/chat/$chatId", params: { chatId: chat.id } });
   };
 
