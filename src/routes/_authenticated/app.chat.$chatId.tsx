@@ -8,7 +8,7 @@ import { EditableName } from "@/components/chat/EditableName";
 import { useRequestReply } from "@/hooks/use-request-reply";
 import { addMessage, renameChat, useChat } from "@/lib/chat-store";
 
-export const Route = createFileRoute("/app/chat/$chatId")({
+export const Route = createFileRoute("/_authenticated/app/chat/$chatId")({
   head: () => ({
     meta: [
       { title: "Chat — Sotto Voce" },

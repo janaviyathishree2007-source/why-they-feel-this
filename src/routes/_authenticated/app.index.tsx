@@ -6,7 +6,7 @@ import { useRequestReply } from "@/hooks/use-request-reply";
 import { createChat } from "@/lib/chat-store";
 import { MAX_NAME_LENGTH } from "@/lib/chats";
 
-export const Route = createFileRoute("/app/")({
+export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
       { title: "New chat — Sotto Voce" },

@@ -6,7 +6,7 @@ import { EditableName } from "@/components/chat/EditableName";
 import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
 import { renameChat, useChats } from "@/lib/chat-store";
 
-export const Route = createFileRoute("/app/library")({
+export const Route = createFileRoute("/_authenticated/app/library")({
   head: () => ({
     meta: [
       { title: "Library — Sotto Voce" },

@@ -5,7 +5,7 @@ import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
 import { useChats } from "@/lib/chat-store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app")({
+export const Route = createFileRoute("/_authenticated/app")({
   component: AppLayout,
 });
 
