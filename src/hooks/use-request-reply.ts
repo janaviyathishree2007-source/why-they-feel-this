@@ -1,21 +1,26 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback } from "react";
 
-import { failReply, getChat, markReplyPending, resolveReply } from "@/lib/chat-store";
-import { historyBefore } from "@/lib/chats";
+import { failReply, markReplyPending, resolveReply } from "@/lib/chat-store";
 import { decodeEmotion } from "@/lib/decode.functions";
 
-/** Asks the AI to fill in a waiting reply, using the earlier messages in that chat. */
+/**
+ * Asks the AI to fill in a waiting reply. The server reads the earlier messages
+ * from the database and saves the answer there too, so it shows on every device.
+ */
 export function useRequestReply() {
   const decode = useServerFn(decodeEmotion);
 
   return useCallback(
-    async (chatId: string, replyId: string, opts?: { retry?: boolean }) => {
+    async (chatId: string, replyId: string, opts?: { retry?: boolean; after?: Promise<unknown> }) => {
       if (opts?.retry) markReplyPending(chatId, replyId);
-      const chat = getChat(chatId);
-      if (!chat) return;
       try {
-        const result = await decode({ data: { personName: chat.name, history: historyBefore(chat, replyId) } });
+        await opts?.after;
+      } catch {
+        return; // the message itself didn't save; that was already shown
+      }
+      try {
+        const result = await decode({ data: { chatId, replyId } });
         if (result.ok) resolveReply(chatId, replyId, result.reply);
         else failReply(chatId, replyId, result.error);
       } catch (err) {
