@@ -1,11 +1,14 @@
 import { Link, Outlet, createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
-import { Library, PenLine } from "lucide-react";
+import { Library, LogOut, PenLine } from "lucide-react";
+import { useEffect } from "react";
+
+import { AccountPanel, useSignOut } from "@/components/account/AccountPanel";
 
 import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
-import { useChats } from "@/lib/chat-store";
+import { loadChats, useChats } from "@/lib/chat-store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app")({
+export const Route = createFileRoute("/_authenticated/app")({
   component: AppLayout,
 });
 
@@ -14,7 +17,14 @@ const navItemClass =
 const navActiveClass = "bg-sidebar-accent text-sidebar-accent-foreground";
 
 function AppLayout() {
+  const { user } = Route.useRouteContext();
   const chats = useChats();
+  const signOut = useSignOut();
+
+  useEffect(() => {
+    void loadChats(user.id);
+  }, [user.id]);
+
   const recent = chats.slice(0, 6);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -78,9 +88,10 @@ function AppLayout() {
           </div>
         )}
 
-        <p className="mt-auto px-6 py-5 text-xs leading-relaxed text-muted-foreground">
-          Gentle guesses, not diagnoses.
-        </p>
+        <div className="mt-auto border-t border-sidebar-border px-4 py-4">
+          <AccountPanel user={user} />
+          <p className="mt-3 px-1 text-xs leading-relaxed text-muted-foreground">Gentle guesses, not diagnoses.</p>
+        </div>
       </aside>
 
       {/* Mobile top bar */}
@@ -104,6 +115,14 @@ function AppLayout() {
           >
             <Library className="h-4 w-4" /> Library
           </Link>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            aria-label="Sign out"
+            className={cn(navItemClass, "px-2.5 py-1.5")}
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </nav>
       </header>
 

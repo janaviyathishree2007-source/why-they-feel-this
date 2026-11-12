@@ -1,8 +1,11 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { ArrowRight, BookmarkCheck, MessageCircleHeart, Pencil, Sparkles } from "lucide-react";
 
 import heroFaces from "@/assets/tulip-line-warm.png.asset.json";
 import { Button } from "@/components/ui/button";
+import { useAuthUser } from "@/hooks/use-auth-user";
+import { takeAfterAuth } from "@/lib/auth-redirect";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -51,6 +54,16 @@ const people = [
 ];
 
 function Index() {
+  const user = useAuthUser();
+  const navigate = useNavigate();
+
+  // Coming back from Google or an email link: continue where they were headed.
+  useEffect(() => {
+    if (!user) return;
+    const next = takeAfterAuth();
+    if (next) navigate({ href: next, replace: true });
+  }, [user, navigate]);
+
   return (
     <div className="paper-grain min-h-screen overflow-hidden">
       {/* Nav */}
@@ -67,7 +80,7 @@ function Index() {
           </a>
         </nav>
         <Button variant="soft" size="sm" className="px-4" asChild>
-          <Link to="/app">Sign in</Link>
+          {user ? <Link to="/app">Open your chats</Link> : <Link to="/auth">Sign in</Link>}
         </Button>
       </header>
 

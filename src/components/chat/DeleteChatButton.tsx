@@ -47,7 +47,7 @@ export function DeleteChatButton({ chatId, name, onDeleted, className, children 
         <AlertDialogHeader>
           <AlertDialogTitle>Delete "{name}"?</AlertDialogTitle>
           <AlertDialogDescription>
-            This removes the whole chat from this browser. It can't be undone.
+            This removes the whole chat from your account, on every device. It can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -55,7 +55,7 @@ export function DeleteChatButton({ chatId, name, onDeleted, className, children 
           <AlertDialogAction
             onClick={async () => {
               await onDeleted?.();
-              deleteChat(chatId);
+              void deleteChat(chatId);
             }}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >

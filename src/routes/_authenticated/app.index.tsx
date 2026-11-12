@@ -6,7 +6,7 @@ import { useRequestReply } from "@/hooks/use-request-reply";
 import { createChat } from "@/lib/chat-store";
 import { MAX_NAME_LENGTH } from "@/lib/chats";
 
-export const Route = createFileRoute("/app/")({
+export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
       { title: "New chat — Sotto Voce" },
@@ -32,8 +32,8 @@ function NewChat() {
   const requestReply = useRequestReply();
 
   const start = (text: string) => {
-    const { chat, replyId } = createChat({ name, firstMessage: text });
-    void requestReply(chat.id, replyId);
+    const { chat, replyId, saved } = createChat({ name, firstMessage: text });
+    void requestReply(chat.id, replyId, { after: saved });
     navigate({ to: "/app/chat/$chatId", params: { chatId: chat.id } });
   };
 

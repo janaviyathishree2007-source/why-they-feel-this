@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 
 import { EditableName } from "@/components/chat/EditableName";
 import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
-import { renameChat, useChats } from "@/lib/chat-store";
+import { loadChats, renameChat, useChatStore } from "@/lib/chat-store";
 
-export const Route = createFileRoute("/app/library")({
+export const Route = createFileRoute("/_authenticated/app/library")({
   head: () => ({
     meta: [
       { title: "Library — Sotto Voce" },
@@ -24,7 +24,8 @@ const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short
 
 function LibraryPage() {
   const hydrated = useHydrated();
-  const chats = useChats();
+  const { chats, status, userId } = useChatStore();
+  const ready = hydrated && status === "ready";
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -39,9 +40,9 @@ function LibraryPage() {
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-3xl px-5 py-10 md:px-8">
         <h1 className="text-5xl text-foreground">Library</h1>
-        <p className="mt-2 text-ink-soft">Your past chats, saved by name. Open one to keep talking about the same person.</p>
+        <p className="mt-2 text-ink-soft">Your past chats, saved by name in your account. Open one to keep talking about the same person.</p>
 
-        {hydrated && chats.length > 0 && (
+        {ready && chats.length > 0 && (
           <div className="mt-8 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input
@@ -54,7 +55,26 @@ function LibraryPage() {
           </div>
         )}
 
-        {hydrated && chats.length === 0 && (
+        {hydrated && (status === "idle" || status === "loading") && (
+          <p className="mt-10 text-center text-sm text-muted-foreground" role="status">
+            Loading your chats…
+          </p>
+        )}
+
+        {hydrated && status === "error" && (
+          <div className="mt-10 rounded-2xl border border-border bg-card px-6 py-8 text-center">
+            <p className="text-foreground">Couldn't load your chats.</p>
+            <button
+              type="button"
+              onClick={() => userId && void loadChats(userId, { force: true })}
+              className="mt-4 rounded-full border border-border px-5 py-2 text-sm text-foreground hover:bg-background"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        {ready && chats.length === 0 && (
           <div className="mt-12 rounded-3xl border border-dashed border-border bg-card/50 px-6 py-14 text-center">
             <p className="font-display text-3xl text-foreground">Nothing saved yet</p>
             <p className="mt-2 text-sm text-ink-soft">Start a chat about someone and it will show up here.</p>
@@ -67,7 +87,7 @@ function LibraryPage() {
           </div>
         )}
 
-        {hydrated && chats.length > 0 && filtered.length === 0 && (
+        {ready && chats.length > 0 && filtered.length === 0 && (
           <p className="mt-10 text-center text-sm text-muted-foreground">No chats match "{query}".</p>
         )}
 
@@ -86,7 +106,7 @@ function LibraryPage() {
                 <div className="min-w-0 flex-1">
                   <EditableName
                     name={c.name}
-                    onRename={(n) => renameChat(c.id, n)}
+                    onRename={(n) => void renameChat(c.id, n)}
                     inputClassName="font-medium text-foreground"
                   />
                   <Link

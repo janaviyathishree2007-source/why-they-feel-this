@@ -6,9 +6,9 @@ import { Composer } from "@/components/chat/Composer";
 import { DeleteChatButton } from "@/components/chat/DeleteChatButton";
 import { EditableName } from "@/components/chat/EditableName";
 import { useRequestReply } from "@/hooks/use-request-reply";
-import { addMessage, renameChat, useChat } from "@/lib/chat-store";
+import { addMessage, renameChat, useChat, useChatStore } from "@/lib/chat-store";
 
-export const Route = createFileRoute("/app/chat/$chatId")({
+export const Route = createFileRoute("/_authenticated/app/chat/$chatId")({
   head: () => ({
     meta: [
       { title: "Chat — Sotto Voce" },
@@ -28,6 +28,7 @@ function ChatPage() {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const chat = useChat(chatId);
+  const { status } = useChatStore();
   const requestReply = useRequestReply();
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -36,13 +37,19 @@ function ChatPage() {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [chat?.messages.length, lastText]);
 
-  if (!hydrated) return <div className="flex-1" />;
+  if (!hydrated || (!chat && (status === "idle" || status === "loading"))) {
+    return (
+      <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
+        Opening your chat…
+      </div>
+    );
+  }
 
   if (!chat) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
         <h1 className="text-4xl text-foreground">This chat isn't here</h1>
-        <p className="text-ink-soft">It may have been deleted, or saved in a different browser.</p>
+        <p className="text-ink-soft">It may have been deleted, or it belongs to a different account.</p>
         <div className="flex gap-3">
           <Link to="/app" className="rounded-full bg-foreground px-5 py-2.5 text-sm text-background hover:bg-primary hover:text-primary-foreground">
             Start a new chat
@@ -65,7 +72,7 @@ function ChatPage() {
         </span>
         <EditableName
           name={chat.name}
-          onRename={(n) => renameChat(chat.id, n)}
+          onRename={(n) => void renameChat(chat.id, n)}
           className="flex-1"
           inputClassName="font-display text-2xl"
         />
@@ -104,8 +111,8 @@ function ChatPage() {
           disabled={waiting}
           placeholder={waiting ? "Waiting for the reply…" : `Tell us more about ${chat.name}…`}
           onSend={(text) => {
-            const replyId = addMessage(chat.id, text);
-            void requestReply(chat.id, replyId);
+            const { replyId, saved } = addMessage(chat.id, text);
+            void requestReply(chat.id, replyId, { after: saved });
           }}
         />
       </div>
