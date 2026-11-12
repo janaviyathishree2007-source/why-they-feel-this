@@ -32,8 +32,8 @@ function NewChat() {
   const requestReply = useRequestReply();
 
   const start = (text: string) => {
-    const { chat, replyId } = createChat({ name, firstMessage: text });
-    void requestReply(chat.id, replyId);
+    const { chat, replyId, saved } = createChat({ name, firstMessage: text });
+    void requestReply(chat.id, replyId, { after: saved });
     navigate({ to: "/app/chat/$chatId", params: { chatId: chat.id } });
   };
 
