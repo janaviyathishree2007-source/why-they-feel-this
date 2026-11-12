@@ -31,7 +31,8 @@ use the editor.
 
 # Project rules
 
-- Dashboard lives under `/app` (`src/routes/app.tsx` layout with left nav; `/app` = new chat, `/app/library`, `/app/chat/$chatId`). Why: one shared shell for signed-in screens; move under `_authenticated` when sign-in is added.
-- Chats are stored in browser localStorage via `src/lib/chat-store.ts`; pure chat logic lives in `src/lib/chats.ts`. Why: no backend yet — swap the store for the database later without touching the screens.
-- AI replies come from OpenRouter through the Lovable connector gateway (custom connector `udc_openrouter`) in `src/lib/decode.functions.ts`; prompt and model live in `src/lib/decode-prompt.ts`. Why: the user chose OpenRouter; keeps keys server-side and the prompt in one place.
-- Replies are stored as an assistant message with `status: "pending" | "error"` until the server answers. Why: the screen shows waiting/retry states and stale pending replies are marked interrupted on load.
+- Dashboard lives under `/app`, gated by `src/routes/_authenticated/route.tsx` (client-only `getUser()` check, redirects to `/auth?redirect=`); layout `_authenticated/app.tsx` has the left nav and account panel. Why: one shared signed-in shell; the session lives in browser storage so the gate can't run on the server.
+- Chats/messages live in Lovable Cloud tables `chats` and `messages` (RLS: owner only); `src/lib/chat-store.ts` keeps an in-memory copy with optimistic writes, pure mapping/logic stays in `src/lib/chats.ts`. Old localStorage chats are imported once on first load after sign-in. Why: screens stay synchronous while data persists across devices.
+- Display names live in `profiles`, created by an `auth.users` trigger from signup metadata. Why: works for both email and Google sign-ups.
+- AI replies come from OpenRouter through the Lovable connector gateway (custom connector `udc_openrouter`) in `src/lib/decode.functions.ts`, which requires sign-in, reads the chat history from the database itself and saves the reply there; prompt and model live in `src/lib/decode-prompt.ts`. Why: keys stay server-side, only signed-in people spend credits, and replies persist even if the tab closes.
+- Replies are stored as an assistant message with `status: "pending" | "error"` until the server answers. Why: the screen shows waiting/retry states; replies pending longer than `PENDING_TIMEOUT_MS` are shown as interrupted on load.
