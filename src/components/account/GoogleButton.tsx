@@ -18,7 +18,7 @@ export function GoogleButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "h-11 w-full gap-[10px] rounded-full border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium leading-5 text-[#1F1F1F] shadow-none hover:bg-[#F7F7F7]",
+        "h-11 w-full gap-[10px] rounded-full border border-provider-border bg-provider-surface px-3 text-sm font-medium leading-5 text-provider-ink shadow-none hover:bg-provider-hover",
         className,
       )}
     >

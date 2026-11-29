@@ -25,6 +25,8 @@ export const decodeEmotion = createServerFn({ method: "POST" })
   .validator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }): Promise<DecodeResult> => {
     const { supabase } = context;
+    const lovableKey = process.env["LOVABLE_API_KEY"];
+    const openRouterKey = process.env["UDC_OPENROUTER_API_KEY"];
 
     const { data: row, error: loadError } = await supabase
       .from("chats")
@@ -48,7 +50,7 @@ export const decodeEmotion = createServerFn({ method: "POST" })
 
     await supabase.from("messages").update({ status: "pending", text: "" }).eq("id", data.replyId);
 
-    const result = await askOpenRouter(chat.name, history);
+    const result = await askOpenRouter(chat.name, history, lovableKey, openRouterKey);
 
     const { error: saveError } = await supabase
       .from("messages")
@@ -58,14 +60,20 @@ export const decodeEmotion = createServerFn({ method: "POST" })
           : { status: "error", text: result.error },
       )
       .eq("id", data.replyId);
-    if (saveError) console.error("Couldn't save the AI reply", saveError);
+    if (saveError) {
+      console.error("Couldn't save the AI reply", saveError);
+      return { ok: false, error: "Couldn't save the reply. Please try again." };
+    }
 
     return result;
   });
 
-async function askOpenRouter(personName: string, history: HistoryItem[]): Promise<DecodeResult> {
-  const lovableKey = process.env["LOVABLE_API_KEY"];
-  const openRouterKey = process.env["UDC_OPENROUTER_API_KEY"];
+async function askOpenRouter(
+  personName: string,
+  history: HistoryItem[],
+  lovableKey: string | undefined,
+  openRouterKey: string | undefined,
+): Promise<DecodeResult> {
   if (!lovableKey || !openRouterKey) {
     console.error("OpenRouter is not connected: missing LOVABLE_API_KEY or UDC_OPENROUTER_API_KEY");
     return { ok: false, error: "The AI isn't connected right now. Please try again later." };

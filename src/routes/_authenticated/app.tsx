@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Link, Outlet, createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
 import { Library, LogOut, PenLine } from "lucide-react";
 import { useEffect } from "react";
@@ -9,6 +10,15 @@ import { loadChats, useChats } from "@/lib/chat-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/app")({
+  head: () => ({ meta: [
+    { title: "Your conversations — Sotto Voce" },
+    { name: "description", content: "Your private Sotto Voce conversations and saved people." },
+    { property: "og:title", content: "Your conversations — Sotto Voce" },
+    { property: "og:description", content: "Your private Sotto Voce conversations and saved people." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: AppLayout,
 });
 
@@ -115,14 +125,14 @@ function AppLayout() {
           >
             <Library className="h-4 w-4" /> Library
           </Link>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => void signOut()}
             aria-label="Sign out"
             className={cn(navItemClass, "px-2.5 py-1.5")}
           >
             <LogOut className="h-4 w-4" />
-          </button>
+          </Button>
         </nav>
       </header>
 

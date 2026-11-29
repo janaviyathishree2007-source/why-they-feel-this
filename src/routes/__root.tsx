@@ -8,7 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
+import { AuthUserContext, RECOVERY_KEY } from "@/hooks/use-auth-user";
 
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -130,21 +132,60 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 
-  // One listener for sign-in / sign-out across the whole app.
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [recovery, setRecovery] = useState(false);
+  const finishRecovery = () => {
+    setRecovery(false);
+    window.sessionStorage.removeItem(RECOVERY_KEY);
+  };
+
+  // Subscribe before the initial identity check. Queue navigation outside the auth callback.
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      if (event === "SIGNED_OUT") resetChats();
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+    let active = true;
+    let identityChanged = false;
+    const isRecoveryLink = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery";
+    if (isRecoveryLink || window.sessionStorage.getItem(RECOVERY_KEY) === "true") {
+      setRecovery(true);
+      window.sessionStorage.setItem(RECOVERY_KEY, "true");
+    }
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === "PASSWORD_RECOVERY") {
+        setRecovery(true);
+        window.sessionStorage.setItem(RECOVERY_KEY, "true");
+      }
+      if (event === "INITIAL_SESSION") setUser(session?.user ?? null);
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED", "PASSWORD_RECOVERY"].includes(event)) return;
+      identityChanged = true;
+      setUser(session?.user ?? null);
+      if (event === "SIGNED_OUT") {
+        resetChats();
+        setRecovery(false);
+        window.sessionStorage.removeItem(RECOVERY_KEY);
+        void queryClient.cancelQueries();
+        queryClient.clear();
+      }
+      window.setTimeout(() => {
+        if (!active) return;
+        void router.invalidate();
+        if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      }, 0);
     });
-    return () => data.subscription.unsubscribe();
+    void supabase.auth.getUser().then(({ data: result }) => {
+      if (active && !identityChanged) setUser(result.user ?? null);
+    }).catch(() => { if (active && !identityChanged) setUser(null); });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthUserContext.Provider value={{ user, recovery, finishRecovery }}>
+        <Outlet />
+      </AuthUserContext.Provider>
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

@@ -1,6 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
+import { usePasswordRecovery } from "@/hooks/use-auth-user";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -24,27 +25,12 @@ const fieldClass =
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
-  const [ready, setReady] = useState<boolean | null>(null);
+  const { user, recovery, finishRecovery } = usePasswordRecovery();
+  const ready = user === undefined ? null : !!user && recovery;
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // The email link signs the person in for a password reset; wait for that.
-  useEffect(() => {
-    const fromLink = window.location.hash.includes("type=recovery");
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setReady(true);
-    });
-    void supabase.auth.getSession().then(({ data: s }) => {
-      setReady((prev) => prev ?? (s.session ? true : fromLink ? null : false));
-    });
-    const timer = window.setTimeout(() => setReady((prev) => prev ?? false), 4000);
-    return () => {
-      data.subscription.unsubscribe();
-      window.clearTimeout(timer);
-    };
-  }, []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -54,6 +40,7 @@ function ResetPasswordPage() {
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) return setError(error.message);
+    finishRecovery();
     navigate({ to: "/app", replace: true });
   };
 

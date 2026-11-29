@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -29,7 +30,7 @@ export function DeleteChatButton({ chatId, name, onDeleted, className, children 
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button
+        <Button variant="ghost"
           type="button"
           aria-label={`Delete ${name}`}
           title="Delete chat"
@@ -41,7 +42,7 @@ export function DeleteChatButton({ chatId, name, onDeleted, className, children 
         >
           <Trash2 className="h-4 w-4" />
           {children}
-        </button>
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -54,8 +55,7 @@ export function DeleteChatButton({ chatId, name, onDeleted, className, children 
           <AlertDialogCancel>Keep it</AlertDialogCancel>
           <AlertDialogAction
             onClick={async () => {
-              await onDeleted?.();
-              void deleteChat(chatId);
+              if (await deleteChat(chatId)) await onDeleted?.();
             }}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >

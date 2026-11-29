@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
@@ -72,7 +73,7 @@ export function AccountPanel({ user, className }: { user: AccountUser; className
         <EditableName name={name} onRename={(n) => void rename(n)} inputClassName="text-sm font-medium text-sidebar-foreground" />
         {user.email && <p className="truncate text-xs text-muted-foreground">{user.email}</p>}
       </div>
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={() => void signOut()}
         aria-label="Sign out"
@@ -80,7 +81,7 @@ export function AccountPanel({ user, className }: { user: AccountUser; className
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
       >
         <LogOut className="h-4 w-4" />
-      </button>
+      </Button>
     </div>
   );
 }

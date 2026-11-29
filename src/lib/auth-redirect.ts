@@ -4,10 +4,18 @@ const AFTER_AUTH_KEY = "sotto-voce.after-auth";
 export const DEFAULT_AFTER_AUTH = "/app";
 
 export function safeRedirect(value: unknown): string {
-  if (typeof value !== "string") return DEFAULT_AFTER_AUTH;
-  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return DEFAULT_AFTER_AUTH;
-  if (value.startsWith("/auth") || value.startsWith("/reset-password")) return DEFAULT_AFTER_AUTH;
-  return value;
+  if (typeof value !== "string" || !value.startsWith("/")) return DEFAULT_AFTER_AUTH;
+  if (value.startsWith("//") || /[\\\x00-\x20]/.test(value)) return DEFAULT_AFTER_AUTH;
+  try {
+    const url = new URL(value, "https://sotto-voce.invalid");
+    if (url.origin !== "https://sotto-voce.invalid") return DEFAULT_AFTER_AUTH;
+    if (url.pathname.startsWith("/auth") || url.pathname.startsWith("/reset-password")) return DEFAULT_AFTER_AUTH;
+    // URL normalization can turn dot segments into a protocol-relative path.
+    if (url.pathname.startsWith("//")) return DEFAULT_AFTER_AUTH;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return DEFAULT_AFTER_AUTH;
+  }
 }
 
 /** Remembers the destination across a full-page sign-in redirect (e.g. Google). Call from event handlers only. */

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Link, createFileRoute, useHydrated } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -64,13 +65,13 @@ function LibraryPage() {
         {hydrated && status === "error" && (
           <div className="mt-10 rounded-2xl border border-border bg-card px-6 py-8 text-center">
             <p className="text-foreground">Couldn't load your chats.</p>
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => userId && void loadChats(userId, { force: true })}
               className="mt-4 rounded-full border border-border px-5 py-2 text-sm text-foreground hover:bg-background"
             >
               Try again
-            </button>
+            </Button>
           </div>
         )}
 

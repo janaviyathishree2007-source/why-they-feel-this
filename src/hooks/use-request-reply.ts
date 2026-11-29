@@ -1,6 +1,7 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback } from "react";
 
+import { useAuthUser } from "@/hooks/use-auth-user";
 import { failReply, markReplyPending, resolveReply } from "@/lib/chat-store";
 import { decodeEmotion } from "@/lib/decode.functions";
 
@@ -10,9 +11,11 @@ import { decodeEmotion } from "@/lib/decode.functions";
  */
 export function useRequestReply() {
   const decode = useServerFn(decodeEmotion);
+  const user = useAuthUser();
 
   return useCallback(
     async (chatId: string, replyId: string, opts?: { retry?: boolean; after?: Promise<unknown> }) => {
+      if (!user) return;
       if (opts?.retry) markReplyPending(chatId, replyId);
       try {
         await opts?.after;

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Composer } from "@/components/chat/Composer";
 import { useRequestReply } from "@/hooks/use-request-reply";
-import { createChat } from "@/lib/chat-store";
+import { createChat, useChatStore } from "@/lib/chat-store";
 import { MAX_NAME_LENGTH } from "@/lib/chats";
 
 export const Route = createFileRoute("/_authenticated/app/")({
@@ -30,8 +30,11 @@ function NewChat() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const requestReply = useRequestReply();
+  const { status } = useChatStore();
+  const ready = status === "ready";
 
   const start = (text: string) => {
+    if (!ready) return;
     const { chat, replyId, saved } = createChat({ name, firstMessage: text });
     void requestReply(chat.id, replyId, { after: saved });
     navigate({ to: "/app/chat/$chatId", params: { chatId: chat.id } });
@@ -61,7 +64,7 @@ function NewChat() {
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </div>
-          <Composer onSend={start} />
+          <Composer onSend={start} disabled={!ready} placeholder={ready ? undefined : "Loading your chats…"} />
         </div>
 
         <div className="mt-8">
@@ -73,6 +76,7 @@ function NewChat() {
               <button
                 key={ex}
                 type="button"
+                disabled={!ready}
                 onClick={() => start(ex)}
                 className="rounded-full border border-border bg-card/60 px-4 py-2 text-left text-sm text-ink-soft transition-colors hover:border-primary/40 hover:bg-card hover:text-foreground"
               >

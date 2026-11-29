@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
+import { useAuthUser } from "@/hooks/use-auth-user";
 import tulip from "@/assets/tulip-line-warm.png.asset.json";
 import { GoogleButton } from "@/components/account/GoogleButton";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ function friendlyError(message: string): string {
 function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
+  const user = useAuthUser();
   const target = safeRedirect(search.redirect);
   const [mode, setMode] = useState<Mode>(search.mode ?? "signin");
   const [name, setName] = useState("");
@@ -58,16 +60,9 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Already signed in? Go straight to the app.
   useEffect(() => {
-    let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) navigate({ href: target, replace: true });
-    });
-    return () => {
-      active = false;
-    };
-  }, [navigate, target]);
+    if (user) void navigate({ href: target, replace: true });
+  }, [user, navigate, target]);
 
   const switchMode = (next: Mode) => {
     setError(null);
@@ -170,9 +165,9 @@ function AuthPage() {
                 We sent a link to <span className="font-medium text-foreground">{email}</span>. Open it to confirm your
                 account, and you'll be signed in.
               </p>
-              <button type="button" onClick={() => switchMode("signin")} className="text-sm text-primary hover:underline">
+              <Button variant="ghost" type="button" onClick={() => switchMode("signin")} className="text-sm text-primary hover:underline">
                 Back to sign in
-              </button>
+              </Button>
             </div>
           )}
 
@@ -182,9 +177,9 @@ function AuthPage() {
                 If there's an account for <span className="font-medium text-foreground">{email}</span>, a link to set a
                 new password is on its way.
               </p>
-              <button type="button" onClick={() => switchMode("signin")} className="text-sm text-primary hover:underline">
+              <Button variant="ghost" type="button" onClick={() => switchMode("signin")} className="text-sm text-primary hover:underline">
                 Back to sign in
-              </button>
+              </Button>
             </div>
           )}
 
@@ -246,13 +241,13 @@ function AuthPage() {
                         Password
                       </label>
                       {mode === "signin" && (
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => switchMode("forgot")}
                           className="text-xs text-muted-foreground hover:text-primary"
                         >
                           Forgot password?
-                        </button>
+                        </Button>
                       )}
                     </div>
                     <input
@@ -290,20 +285,20 @@ function AuthPage() {
                 {mode === "signup" ? (
                   <>
                     Already have an account?{" "}
-                    <button type="button" onClick={() => switchMode("signin")} className="font-medium text-primary hover:underline">
+                    <Button variant="ghost" type="button" onClick={() => switchMode("signin")} className="font-medium text-primary hover:underline">
                       Sign in
-                    </button>
+                    </Button>
                   </>
                 ) : mode === "forgot" ? (
-                  <button type="button" onClick={() => switchMode("signin")} className="font-medium text-primary hover:underline">
+                  <Button variant="ghost" type="button" onClick={() => switchMode("signin")} className="font-medium text-primary hover:underline">
                     Back to sign in
-                  </button>
+                  </Button>
                 ) : (
                   <>
                     New here?{" "}
-                    <button type="button" onClick={() => switchMode("signup")} className="font-medium text-primary hover:underline">
+                    <Button variant="ghost" type="button" onClick={() => switchMode("signup")} className="font-medium text-primary hover:underline">
                       Create an account
-                    </button>
+                    </Button>
                   </>
                 )}
               </p>

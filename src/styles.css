@@ -71,6 +71,10 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-blush: var(--blush);
+  --color-provider-surface: var(--provider-surface);
+  --color-provider-ink: var(--provider-ink);
+  --color-provider-border: var(--provider-border);
+  --color-provider-hover: var(--provider-hover);
   --color-ink-soft: var(--ink-soft);
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
@@ -79,6 +83,10 @@
 }
 
 :root {
+  --provider-surface: #FFFFFF;
+  --provider-ink: #1F1F1F;
+  --provider-border: #747775;
+  --provider-hover: #F7F7F7;
   --radius: 1rem;
   --background: oklch(0.955 0.014 62);
   --foreground: oklch(0.28 0.022 58);
@@ -120,6 +128,10 @@
 }
 
 .dark {
+  --provider-surface: #131314;
+  --provider-ink: #E3E3E3;
+  --provider-border: #8E918F;
+  --provider-hover: #222224;
   --background: oklch(0.21 0.022 55);
   --foreground: oklch(0.94 0.015 65);
   --card: oklch(0.27 0.025 55);
