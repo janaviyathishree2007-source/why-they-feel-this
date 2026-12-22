@@ -39,6 +39,7 @@ const fieldClass =
 
 function friendlyError(message: string): string {
   const m = message.toLowerCase();
+  if (m.includes("database error") || m.includes("failed to fetch")) return "The account service is not ready right now. Please try again shortly.";
   if (m.includes("invalid login")) return "That email and password don't match. Try again.";
   if (m.includes("email not confirmed")) return "Please confirm your email first — check your inbox for the link.";
   if (m.includes("already registered")) return "There's already an account with this email. Sign in instead.";
@@ -100,6 +101,8 @@ function AuthPage() {
         if (error) return setError(friendlyError(error.message));
         setMode("reset-sent");
       }
+    } catch {
+      setError("Couldn't reach the account service. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -109,14 +112,19 @@ function AuthPage() {
     setError(null);
     setBusy(true);
     rememberAfterAuth(target);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.error) {
-      setBusy(false);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      if (result.error) {
+        setError("Google sign-in didn't finish. Try again.");
+        return;
+      }
+      if (result.redirected) return;
+      navigate({ href: target, replace: true });
+    } catch {
       setError("Google sign-in didn't finish. Try again.");
-      return;
+    } finally {
+      setBusy(false);
     }
-    if (result.redirected) return;
-    navigate({ href: target, replace: true });
   };
 
   const title =

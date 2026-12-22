@@ -16,6 +16,7 @@ import {
   sortByRecent,
   type Chat,
   type ChatMessage,
+  type MessageRow,
 } from "./chats";
 
 // Chats live in the database (one set per signed-in person). This module keeps an
@@ -146,7 +147,7 @@ export async function loadChats(userId: string, opts?: { force?: boolean }) {
       chatRows.push(...(data ?? []));
       if (!data || data.length < 500) break;
     }
-    const messageRows = [];
+    const messageRows: (MessageRow & { chat_id: string })[] = [];
     for (let offset = 0; ; offset += 500) {
       const { data, error } = await supabase.from("messages")
         .select("id, chat_id, role, text, status, created_at, seq")

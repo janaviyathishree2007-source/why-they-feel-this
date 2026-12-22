@@ -64,7 +64,7 @@ function NewChat() {
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
           </div>
-          <Composer onSend={start} disabled={!ready} placeholder={ready ? undefined : "Loading your chats…"} />
+          <Composer onSend={start} disabled={!ready} {...(ready ? {} : { placeholder: "Loading your chats…" })} />
         </div>
 
         <div className="mt-8">
